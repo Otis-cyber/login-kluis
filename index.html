@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeVault - Login Kluis</title>
+<style>
+body{
+    margin:0;
+    font-family:Inter, Arial, sans-serif;
+    background:radial-gradient(circle at top left, #091118 0%, #06080f 35%, #010102 100%);
+    color:#f5f7fb;
+    overflow-x:hidden;
+}
+.topbar{
+    height:75px;
+    background:rgba(3,12,24,0.96);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+    border-bottom:1px solid rgba(0,255,160,0.16);
+}
+.logo{
+    font-size:30px;
+    font-weight:800;
+    letter-spacing:0.04em;
+    color:#70ffd6;
+}
+.topbar .subtitle{
+    color:#9bb8d0;
+    font-size:0.96rem;
+}
+.sidebar{
+    position:fixed;
+    top:75px;
+    left:0;
+    width:260px;
+    height:calc(100% - 75px);
+    background:rgba(7,16,26,0.98);
+    padding:24px 16px;
+    border-right:1px solid rgba(255,255,255,0.05);
+}
+.sidebar button{
+    width:100%;
+    margin:10px 0;
+    padding:16px 18px;
+    background:rgba(255,255,255,0.04);
+    color:#e9f8ff;
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:16px;
+    cursor:pointer;
+    text-align:left;
+    font-size:1rem;
+    transition:all 0.18s ease;
+}
+.sidebar button:hover,
+.sidebar button.active-btn{
+    background:linear-gradient(135deg, rgba(0,255,160,0.16), rgba(16,58,80,0.78));
+    border-color:rgba(0,255,160,0.4);
+    color:#ffffff;
+}
+.main{
+    margin-left:280px;
+    padding:32px 40px;
+    min-height:calc(100vh - 75px);
+}
+.page{display:none;}
+.active{display:block;}
+.card{
+    background:rgba(11,22,34,0.96);
+    padding:28px;
+    border-radius:28px;
+    margin-bottom:26px;
+    border:1px solid rgba(0,255,160,0.12);
+    box-shadow:0 20px 80px rgba(0,255,160,0.05);
+}
+.card h2{
+    margin-top:0;
+    color:#7ef2c3;
+    font-size:1.6rem;
+}
+.card p,
+.card label{
+    color:#c7d7e3;
+}
+input[type=text],
+input[type=password],
+input[type=number],
+input[type=date],
+textarea,
+select{
+    width:100%;
+    padding:14px 16px;
+    margin-top:12px;
+    border:none;
+    border-radius:14px;
+    background:rgba(255,255,255,0.06);
+    color:#f5f7fb;
+    outline:none;
+    font-size:1rem;
+}
+textarea{resize:vertical; min-height:110px;}
+button.action{
+    background:linear-gradient(135deg,#5df9be,#00bd9d);
+    color:#071713;
+    border:none;
+    padding:15px 22px;
+    border-radius:16px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:1rem;
+    margin-top:18px;
+    transition:transform 0.18s ease, box-shadow 0.18s ease;
+}
+button.action:hover{transform:translateY(-2px); box-shadow:0 16px 30px rgba(0,255,160,0.22);}
+.login-card{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:18px;
+    align-items:start;
+    padding:22px;
+    background:rgba(14,31,55,0.98);
+    border-radius:22px;
+    border:1px solid rgba(255,255,255,0.06);
+    margin-bottom:18px;
+}
+.login-card h3{margin:0; color:#d3f8ec;}
+.login-card .meta{color:#aac7d9; margin:8px 0;}
+.login-card .secret{
+    font-family:monospace;
+    color:#f2f9ff;
+    margin-top:10px;
+    display:inline-block;
+}
+.login-card .secret.hidden{letter-spacing:0.28em;}
+.login-card button{
+    align-self:center;
+    min-width:160px;
+}
+.task-card,
+.note-card{
+    background:rgba(8,18,33,0.98);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:20px;
+    padding:18px;
+    margin-bottom:16px;
+}
+.task-card.completed{opacity:0.75;}
+.task-card .task-meta,
+.note-card .note-meta{
+    color:#8ab3c8;
+    margin-top:10px;
+}
+.task-actions,
+.note-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:16px;
+}
+.task-actions button,
+.note-actions button{
+    flex:1;
+}
+.small-note{
+    color:#7fa5b6;
+    font-size:0.96rem;
+    margin-top:12px;
+}
+.status-box{
+    padding:18px;
+    border-radius:20px;
+    background:rgba(0,255,160,0.08);
+    border:1px solid rgba(0,255,160,0.12);
+    color:#cefff4;
+    margin-top:18px;
+}
+.lockdown-banner{
+    padding:18px;
+    border-radius:20px;
+    background:rgba(255,69,102,0.14);
+    border:1px solid rgba(255,69,102,0.28);
+    color:#ffd7e1;
+    margin-bottom:20px;
+}
+@keyframes pulseGlow{
+    from{box-shadow:0 0 25px rgba(0,255,160,0.16);}
+    to{box-shadow:0 0 50px rgba(0,255,160,0.32);}
+}
+.reveal{
+    animation:pulseGlow 1.8s ease-in-out infinite alternate;
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+    <div>
+        <div class="logo">SafeVault</div>
+        <div class="subtitle">Bewaar jouw app- en website-logins veilig in de browser</div>
+    </div>
+    <div class="subtitle">Veilig, lokaal en met toegangscode</div>
+</div>
+<div class="sidebar">
+    <button class="active-btn" onclick="showPage('dashboard', this)">🏠 Dashboard</button>
+    <button onclick="showPage('addLogin', this)">➕ Maak nieuwe login</button>
+    <button onclick="showPage('keys', this)">🔐 Beveiligingscodes</button>
+    <button onclick="showPage('vault', this)">🗝️ Kluis</button>
+    <button onclick="showPage('planner', this)">🗓️ Planner</button>
+    <button onclick="showPage('notebook', this)">📝 Notitieboek</button>
+</div>
+<div class="main">
+    <div class="page active" id="dashboard">
+        <div class="card reveal">
+            <h2>Welkom bij SafeVault</h2>
+            <p>Maak nieuwe apps en logins aan, voeg een beveiligingscode toe en bekijk je gegevens alleen als je de juiste toegangscode invoert.</p>
+            <div class="status-box" id="dashboardSummary"></div>
+        </div>
+        <div class="card">
+            <h2>Wat kan je doen?</h2>
+            <ul>
+                <li>Voeg onbeperkt apps toe met gebruikersnaam, wachtwoord en notities.</li>
+                <li>Maak één of meerdere beveiligingscodes aan om je kluis extra te beschermen.</li>
+                <li>Gebruik de planner om taken en deadlines bij te houden.</li>
+                <li>Schrijf notities, wachtwoordherinneringen en belangrijke gegevens in je notitieboek.</li>
+                <li>Als er 2 foutieve codepogingen plaatsvinden, activeert de lockdown-modus automatisch.</li>
+            </ul>
+        </div>
+    </div>
+    <div class="page" id="addLogin">
+        <div class="card">
+            <h2>Maak nieuwe login</h2>
+            <label>App / Website naam</label>
+            <input type="text" id="appName" placeholder="Bijv. Instagram, SchoolPlatform, Netflix">
+            <label>Gebruikersnaam</label>
+            <input type="text" id="userName" placeholder="Bijv. steeno123">
+            <label>Wachtwoord</label>
+            <input type="password" id="userPassword" placeholder="Je wachtwoord">
+            <label>Notities</label>
+            <textarea id="loginNotes" placeholder="Bijv. extra code, herinnering, account type"></textarea>
+            <button class="action" onclick="saveLogin()">Opslaan in kluis</button>
+            <div class="small-note">Je kunt later altijd je logins aanpassen of verwijderen.</div>
+        </div>
+    </div>
+    <div class="page" id="keys">
+        <div class="card">
+            <h2>Beveiligingscodes</h2>
+            <label>Naam van de code</label>
+            <input type="text" id="keyName" placeholder="Bijv. Mijn Kluiscode">
+            <label>Toegangscode</label>
+            <input type="password" id="keyCode" placeholder="Bijv. 1234 of een woord">
+            <button class="action" onclick="addSecurityKey()">Voeg beveiligingscode toe</button>
+            <div class="small-note">Selecteer een actieve sleutel en gebruik die code om de kluis te ontgrendelen.</div>
+        </div>
+        <div class="card">
+            <h2>Jouw beveiligingscodes</h2>
+            <div id="keyList"></div>
+        </div>
+    </div>
+    <div class="page" id="vault">
+        <div class="card">
+            <h2>Kluis</h2>
+            <div id="unlockArea"></div>
+            <div class="small-note">Als je een beveiligingscode hebt ingesteld, zijn wachtwoorden verborgen totdat je de juiste code invoert.</div>
+        </div>
+        <div id="vaultList"></div>
+    </div>
+    <div class="page" id="planner">
+        <div class="card">
+            <h2>Planner</h2>
+            <label>Taaknaam</label>
+            <input type="text" id="taskTitle" placeholder="Bijv. Studie voor wiskunde">
+            <label>Vervaldatum</label>
+            <input type="date" id="taskDate">
+            <label>Prioriteit</label>
+            <select id="taskPriority">
+                <option value="Laag">Laag</option>
+                <option value="Middel">Middel</option>
+                <option value="Hoog">Hoog</option>
+            </select>
+            <button class="action" onclick="addTask()">Taak toevoegen</button>
+            <div class="small-note">Markeer taken als voltooid of verwijder ze wanneer je klaar bent.</div>
+        </div>
+        <div class="card">
+            <h2>Jouw taken</h2>
+            <div id="taskList"></div>
+        </div>
+    </div>
+    <div class="page" id="notebook">
+        <div class="card">
+            <h2>Notitieboek</h2>
+            <label>Titel</label>
+            <input type="text" id="noteTitle" placeholder="Bijv. Wachtwoordbeheer, Ideeën">
+            <label>Inhoud</label>
+            <textarea id="noteContent" placeholder="Schrijf hier je notities, tips of herinneringen."></textarea>
+            <button class="action" onclick="saveNote()">Opslaan als notitie</button>
+            <div class="small-note">Je notitieboek bewaart je aantekeningen veilig lokaal in de browser.</div>
+        </div>
+        <div class="card">
+            <h2>Jouw notities</h2>
+            <div id="noteList"></div>
+        </div>
+    </div>
+</div>
+<script>
+const STORAGE_LOGINS = 'safeVault_logins';
+const STORAGE_KEYS = 'safeVault_keys';
+const STORAGE_ACTIVE_KEY = 'safeVault_activeKey';
+const STORAGE_TASKS = 'safeVault_tasks';
+const STORAGE_NOTES = 'safeVault_notes';
+const STORAGE_LOCKDOWN = 'safeVault_lockdownUntil';
+let logins = [];
+let securityKeys = [];
+let tasks = [];
+let notes = [];
+let activeKeyId = null;
+let isUnlocked = false;
+let lockUntil = null;
+function showPage(pageId, button) {
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    document.querySelectorAll('.sidebar button').forEach(btn => btn.classList.remove('active-btn'));
+    if (button) button.classList.add('active-btn');
+    if (pageId === 'vault') renderUnlockArea();
+    if (pageId === 'keys') renderKeyList();
+    if (pageId === 'planner') renderTaskList();
+    if (pageId === 'notebook') renderNoteList();
+    if (pageId === 'dashboard') updateDashboardSummary();
+}
+function loadData() {
+    logins = JSON.parse(localStorage.getItem(STORAGE_LOGINS) || '[]');
+    securityKeys = JSON.parse(localStorage.getItem(STORAGE_KEYS) || '[]');
+    tasks = JSON.parse(localStorage.getItem(STORAGE_TASKS) || '[]');
+    notes = JSON.parse(localStorage.getItem(STORAGE_NOTES) || '[]');
+    activeKeyId = localStorage.getItem(STORAGE_ACTIVE_KEY) || null;
+    lockUntil = Number(localStorage.getItem(STORAGE_LOCKDOWN) || '0');
+    checkLockdown();
+    renderKeyList();
+    renderLoginCards();
+    renderTaskList();
+    renderNoteList();
+    updateDashboardSummary();
+}
+function saveData() {
+    localStorage.setItem(STORAGE_LOGINS, JSON.stringify(logins));
+    localStorage.setItem(STORAGE_KEYS, JSON.stringify(securityKeys));
+    localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasks));
+    localStorage.setItem(STORAGE_NOTES, JSON.stringify(notes));
+    if (activeKeyId) localStorage.setItem(STORAGE_ACTIVE_KEY, activeKeyId);
+    localStorage.setItem(STORAGE_LOCKDOWN, String(lockUntil || 0));
+}
+function updateDashboardSummary() {
+    const loginCount = logins.length;
+    const keyCount = securityKeys.length;
+    const taskCount = tasks.filter(task => !task.done).length;
+    const noteCount = notes.length;
+    const summary = document.getElementById('dashboardSummary');
+    summary.innerHTML = `
+        <strong>${loginCount} opgeslagen login(s)</strong><br>
+        <strong>${keyCount} beveiligingscode(s)</strong><br>
+        <strong>${taskCount} open taak(s)</strong><br>
+        <strong>${noteCount} notitie(s)</strong><br>
+        ${activeKeyId ? 'Actieve sleutel: ' + getActiveKey()?.name : 'Geen actieve sleutel geselecteerd'}
+        ${lockdownActive() ? '<br><em>Lockdown actief tot ' + new Date(lockUntil).toLocaleTimeString() + '</em>' : ''}
+    `;
+}
+function saveLogin() {
+    const app = document.getElementById('appName').value.trim();
+    const user = document.getElementById('userName').value.trim();
+    const pwd = document.getElementById('userPassword').value;
+    const notesText = document.getElementById('loginNotes').value.trim();
+    if (!app || !user || !pwd) {
+        alert('Vul app, gebruikersnaam en wachtwoord in.');
+        return;
+    }
+    logins.push({id: Date.now().toString(), app, user, pwd, notes: notesText});
+    saveData();
+    document.getElementById('appName').value = '';
+    document.getElementById('userName').value = '';
+    document.getElementById('userPassword').value = '';
+    document.getElementById('loginNotes').value = '';
+    alert('Login opgeslagen in de kluis.');
+    renderLoginCards();
+    updateDashboardSummary();
+}
+function addSecurityKey() {
+    const name = document.getElementById('keyName').value.trim();
+    const code = document.getElementById('keyCode').value;
+    if (!name || !code) {
+        alert('Geef een naam en code voor de beveiligingssleutel.');
+        return;
+    }
+    securityKeys.push({id: Date.now().toString(), name, code});
+    if (!activeKeyId) activeKeyId = securityKeys[0].id;
+    saveData();
+    document.getElementById('keyName').value = '';
+    document.getElementById('keyCode').value = '';
+    renderKeyList();
+    updateDashboardSummary();
+}
+function addTask() {
+    const title = document.getElementById('taskTitle').value.trim();
+    const date = document.getElementById('taskDate').value;
+    const priority = document.getElementById('taskPriority').value;
+    if (!title) {
+        alert('Geef de taak een naam.');
+        return;
+    }
+    tasks.push({id: Date.now().toString(), title, date, priority, done: false});
+    saveData();
+    document.getElementById('taskTitle').value = '';
+    document.getElementById('taskDate').value = '';
+    document.getElementById('taskPriority').value = 'Laag';
+    renderTaskList();
+    updateDashboardSummary();
+}
+function saveNote() {
+    const title = document.getElementById('noteTitle').value.trim();
+    const content = document.getElementById('noteContent').value.trim();
+    if (!title || !content) {
+        alert('Geef je notitie een titel en inhoud.');
+        return;
+    }
+    notes.push({id: Date.now().toString(), title, content, created: new Date().toISOString()});
+    saveData();
+    document.getElementById('noteTitle').value = '';
+    document.getElementById('noteContent').value = '';
+    renderNoteList();
+    updateDashboardSummary();
+}
+function renderKeyList() {
+    const container = document.getElementById('keyList');
+    if (!container) return;
+    if (securityKeys.length === 0) {
+        container.innerHTML = '<p>Je hebt nog geen beveiligingscodes. Voeg er een toe om je kluis te beschermen.</p>';
+        return;
+    }
+    container.innerHTML = securityKeys.map(key => {
+        const active = key.id === activeKeyId ? 'style="border-color:#5df9be;"' : '';
+        return `
+            <div class="login-card" ${active}>
+                <div>
+                    <h3>${key.name}</h3>
+                    <div class="meta">Code: ••••••••</div>
+                </div>
+                <div>
+                    <button class="action" onclick="setActiveKey('${key.id}')">${key.id === activeKeyId ? 'Actief' : 'Selecteer'}</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+function setActiveKey(id) {
+    activeKeyId = id;
+    saveData();
+    renderKeyList();
+    if (document.getElementById('unlockArea')) renderUnlockArea();
+    updateDashboardSummary();
+}
+function renderUnlockArea() {
+    const container = document.getElementById('unlockArea');
+    if (!container) return;
+    if (lockdownActive()) {
+        container.innerHTML = `
+            <div class="lockdown-banner">
+                <strong>Lockdown actief</strong><br>
+                Teveel foutieve pogingen. Probeer opnieuw over <strong>${getLockdownSeconds()}</strong> seconden.
+            </div>
+        `;
+        return;
+    }
+    if (securityKeys.length === 0) {
+        container.innerHTML = '<p>Je hebt nog geen beveiligingscode ingesteld. Je kunt je gegevens nu bekijken zonder code, maar maak snel een beveiligingscode aan om dit veiliger te maken.</p>';
+        return;
+    }
+    if (isUnlocked) {
+        container.innerHTML = `
+            <div class="status-box">Kluis ontgrendeld. Je kunt nu je logins bekijken.</div>
+            <button class="action" onclick="lockVault()">Slot opnieuw vergrendelen</button>
+        `;
+    } else {
+        container.innerHTML = `
+            <label>Vul de toegangscode in om de kluis te ontgrendelen</label>
+            <input type="password" id="unlockCode" placeholder="Toegangscode">
+            <button class="action" onclick="unlockVault()">Ontgrendel kluis</button>
+        `;
+    }
+}
+function unlockVault() {
+    if (lockdownActive()) {
+        alert('De kluis is in lockdown. Wacht tot de timer is verlopen.');
+        renderUnlockArea();
+        return;
+    }
+    const input = document.getElementById('unlockCode').value;
+    const activeKey = getActiveKey();
+    if (!activeKey) {
+        alert('Er is geen actieve beveiligingscode geselecteerd.');
+        return;
+    }
+    if (input === activeKey.code) {
+        isUnlocked = true;
+        saveFailedAttempts(0);
+        renderUnlockArea();
+        renderLoginCards();
+    } else {
+        registerFailedAttempt();
+        alert('Onjuiste code. Probeer opnieuw.');
+    }
+}
+function registerFailedAttempt() {
+    const failed = Number(localStorage.getItem('safeVault_failedAttempts') || '0') + 1;
+    localStorage.setItem('safeVault_failedAttempts', String(failed));
+    if (failed >= 2) {
+        lockUntil = Date.now() + 60000;
+        localStorage.setItem(STORAGE_LOCKDOWN, String(lockUntil));
+        saveFailedAttempts(0);
+        renderUnlockArea();
+        renderLoginCards();
+        updateDashboardSummary();
+    }
+}
+function saveFailedAttempts(value) {
+    localStorage.setItem('safeVault_failedAttempts', String(value));
+}
+function lockdownActive() {
+    return lockUntil && Date.now() < lockUntil;
+}
+function getLockdownSeconds() {
+    if (!lockdownActive()) return 0;
+    return Math.ceil((lockUntil - Date.now()) / 1000);
+}
+function checkLockdown() {
+    if (lockdownActive()) {
+        setTimeout(() => {
+            checkLockdown();
+            renderUnlockArea();
+            renderLoginCards();
+            updateDashboardSummary();
+        }, 1000);
+    } else {
+        lockUntil = null;
+        localStorage.removeItem(STORAGE_LOCKDOWN);
+        saveFailedAttempts(0);
+    }
+}
+function lockVault() {
+    isUnlocked = false;
+    renderUnlockArea();
+    renderLoginCards();
+}
+function getActiveKey() {
+    return securityKeys.find(key => key.id === activeKeyId);
+}
+function renderLoginCards() {
+    const container = document.getElementById('vaultList');
+    if (!container) return;
+    if (lockdownActive()) {
+        container.innerHTML = '<div class="card"><p>Kluis zit in lockdown. Wacht tot de timer is verlopen om data te bekijken.</p></div>';
+        return;
+    }
+    if (logins.length === 0) {
+        container.innerHTML = '<div class="card"><p>Je hebt nog geen logins opgeslagen. Voeg een nieuwe login toe via het menu.</p></div>';
+        return;
+    }
+    container.innerHTML = logins.map(login => {
+        const secret = isUnlocked || securityKeys.length === 0 ? login.pwd : '••••••••••';
+        const revealButton = securityKeys.length > 0 ? `<button class="action" onclick="promptReveal('${login.id}')">Bekijk</button>` : '';
+        return `
+            <div class="login-card">
+                <div>
+                    <h3>${login.app}</h3>
+                    <div class="meta">Gebruikersnaam: ${login.user}</div>
+                    <div class="secret ${isUnlocked || securityKeys.length === 0 ? '' : 'hidden'}">${secret}</div>
+                    ${login.notes ? `<div class="meta">${login.notes}</div>` : ''}
+                </div>
+                <div>
+                    <button class="action" onclick="deleteLogin('${login.id}')">Verwijder</button>
+                    ${revealButton}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+function promptReveal(id) {
+    if (lockdownActive()) {
+        alert('De kluis is in lockdown. Wacht tot de timer is verlopen.');
+        return;
+    }
+    if (!securityKeys.length) return;
+    const activeKey = getActiveKey();
+    if (!activeKey) {
+        alert('Selecteer eerst een actieve beveiligingscode.');
+        return;
+    }
+    const code = prompt('Voer de toegangscode in om deze login te ontgrendelen');
+    if (code === null) return;
+    if (code === activeKey.code) {
+        isUnlocked = true;
+        saveFailedAttempts(0);
+        renderUnlockArea();
+        renderLoginCards();
+    } else {
+        registerFailedAttempt();
+        alert('Foutieve toegangscode.');
+    }
+}
+function deleteLogin(id) {
+    if (!confirm('Weet je zeker dat je deze login wilt verwijderen?')) return;
+    logins = logins.filter(item => item.id !== id);
+    saveData();
+    renderLoginCards();
+    updateDashboardSummary();
+}
+function renderTaskList() {
+    const container = document.getElementById('taskList');
+    if (!container) return;
+    if (tasks.length === 0) {
+        container.innerHTML = '<p>Je hebt nog geen taken toegevoegd. Gebruik de planner om belangrijke deadlines op te schrijven.</p>';
+        return;
+    }
+    container.innerHTML = tasks.map(task => {
+        return `
+            <div class="task-card ${task.done ? 'completed' : ''}">
+                <h3>${task.title}</h3>
+                <div class="task-meta">${task.date ? 'Vervalt op ' + task.date + ' • ' : ''}Prioriteit: ${task.priority}</div>
+                <div class="task-actions">
+                    <button class="action" onclick="toggleTaskDone('${task.id}')">${task.done ? 'Heropen' : 'Markeer voltooid'}</button>
+                    <button class="action" onclick="deleteTask('${task.id}')">Verwijder taak</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+function toggleTaskDone(id) {
+    tasks = tasks.map(task => task.id === id ? {...task, done: !task.done} : task);
+    saveData();
+    renderTaskList();
+    updateDashboardSummary();
+}
+function deleteTask(id) {
+    tasks = tasks.filter(task => task.id !== id);
+    saveData();
+    renderTaskList();
+    updateDashboardSummary();
+}
+function renderNoteList() {
+    const container = document.getElementById('noteList');
+    if (!container) return;
+    if (notes.length === 0) {
+        container.innerHTML = '<p>Je hebt nog geen notities opgeslagen. Gebruik het notitieboek om informatie veilig bij te houden.</p>';
+        return;
+    }
+    container.innerHTML = notes.map(note => {
+        const created = new Date(note.created).toLocaleString();
+        return `
+            <div class="note-card">
+                <h3>${note.title}</h3>
+                <div class="note-meta">Aangemaakt op ${created}</div>
+                <p>${note.content.replace(/\n/g, '<br>')}</p>
+                <div class="note-actions">
+                    <button class="action" onclick="deleteNote('${note.id}')">Verwijder notitie</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+function deleteNote(id) {
+    notes = notes.filter(note => note.id !== id);
+    saveData();
+    renderNoteList();
+    updateDashboardSummary();
+}
+loadData();
+</script>
+</body>
+</html>
